@@ -3,6 +3,7 @@ package crypto
 import (
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/pem"
 	"fmt"
@@ -57,4 +58,37 @@ func SaveKeyPairPEM(dir string, privKey *rsa.PrivateKey) error {
 	}
 
 	return nil
+}
+
+func EncryptWithPublicKey(pubKey *rsa.PublicKey, text []byte) ([]byte, error) {
+	if pubKey == nil {
+		return nil, fmt.Errorf("chave publica não pode ser nula")
+	}
+
+	if len(text) == 0 {
+		return nil, fmt.Errorf("dados para crifrar estão vaziaos.")
+	}
+
+	encryptedText, err := rsa.EncryptOAEP(sha256.New(), rand.Reader, pubKey, text, nil)
+	if err != nil {
+		return nil, fmt.Errorf("Erro ao cifrar com chave pública: %w", err)
+	}
+
+	return encryptedText, nil
+}
+
+func DecryptWithPrivateKey(privKey *rsa.PrivateKey, encryptedText []byte) ([]byte, error) {
+	if privKey == nil {
+		return nil, fmt.Errorf("chave privada não pode ser nula")
+	}
+	if len(encryptedText) == 0 {
+		return nil, fmt.Errorf("dados para descriptografar não podem ser nulos")
+	}
+
+	text, err := rsa.DecryptOAEP(sha256.New(), rand.Reader, privKey, encryptedText, nil)
+	if err != nil {
+		return nil, fmt.Errorf("Erro ao descriptografar com chave pública: %w", err)
+	}
+
+	return text, nil
 }

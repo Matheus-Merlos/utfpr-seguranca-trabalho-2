@@ -89,6 +89,7 @@ func Init() error {
 		//Alice é assinada pela AC
 		//Mallory é self-signed, mas com o mesmo subject e issuer.
 
+		// Deixei desse jeito para ser mais fácil de explicar na apresentação
 		//CA é o índice 0
 		caCert, err := crypto.CreateCertificateTemplate(users[0].keys.private, "UTFPR Root CA", true, 365*24*time.Hour)
 		if err != nil {
@@ -128,7 +129,7 @@ func Init() error {
 		if err != nil {
 			return fmt.Errorf("Erro ao assinar certificado da Mallory: %w", err)
 		}
-		err = crypto.SaveCertPEM(filepath.Join(target, "ac"), malloryCertPEM)
+		err = crypto.SaveCertPEM(filepath.Join(target, "mallory"), malloryCertPEM)
 		if err != nil {
 			return fmt.Errorf("Erro ao salvar certificado da Mallory: %w", err)
 		}

@@ -22,11 +22,10 @@ func main() {
 					Title("--Comunicação Segura--").
 					Options(
 						huh.NewOption("1. Inicializar Ambiente", "init"),
-						huh.NewOption("2. Alice: enviar mensagem", "send"),
-						huh.NewOption("3. Atacante: adulterar pacote", "hack"),
-						huh.NewOption("4. Bob: receber e verificar", "receive"),
-						huh.NewOption("5. Inspecionar (pacote / certificado / chaves)", "inspect"),
-						huh.NewOption("6. Sair", "exit"),
+						huh.NewOption("2. Enviar mensagem", "send"),
+						huh.NewOption("3. Bob: receber e verificar", "receive"),
+						huh.NewOption("4. Inspecionar (pacote / certificado / chaves)", "inspect"),
+						huh.NewOption("5. Sair", "exit"),
 					).
 					Value(&option),
 			),
@@ -40,6 +39,11 @@ func main() {
 		switch option {
 		case "init":
 			err := cli.Init()
+			if err != nil {
+				log.Fatalf("Erro ao executar comando: %s", err)
+			}
+		case "send":
+			err := cli.SendMessage()
 			if err != nil {
 				log.Fatalf("Erro ao executar comando: %s", err)
 			}
