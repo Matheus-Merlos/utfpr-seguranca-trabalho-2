@@ -81,7 +81,7 @@ func Receive() error {
 	fmt.Println(FormatStatusLine("Hash", "Válido", 56))
 
 	if err := crypto.VerifyMessage(senderPubKey, string(decryptedMessage), message.Signature); err != nil {
-		return fmt.Errorf("Assinatura inválida, remitente não autenticado.")
+		return fmt.Errorf("%w: %v", ErrInvalidHashSignature, err)
 	}
 	fmt.Println(FormatStatusLine("Assinatura", "Válida", 56))
 

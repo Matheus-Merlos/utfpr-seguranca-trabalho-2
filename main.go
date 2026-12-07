@@ -71,7 +71,8 @@ func main() {
 					errors.Is(err, cli.ErrInvalidCertificate) ||
 					errors.Is(err, cli.ErrInvalidKey) ||
 					errors.Is(err, cli.ErrDataDirectoryMissing) ||
-					errors.Is(err, cli.ErrNoMessageSent) {
+					errors.Is(err, cli.ErrNoMessageSent) ||
+					errors.Is(err, cli.ErrInvalidHashSignature) {
 					cli.PrintError(msg)
 					continue
 				}
