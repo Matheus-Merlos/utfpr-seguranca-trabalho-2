@@ -44,7 +44,7 @@ func Hack() error {
 
 		err := form.Run()
 		if err != nil {
-			return fmt.Errorf("Erro ao rodar formulário: %d", err)
+			return fmt.Errorf("%w", ErrUserAborted)
 		}
 
 		if option == "return" {

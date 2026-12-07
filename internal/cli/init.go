@@ -53,7 +53,7 @@ func Init() error {
 	if dataExists {
 		err = form.Run()
 		if err != nil {
-			return fmt.Errorf("Erro ao inicializar formulário: %w", err)
+			return fmt.Errorf("%w", ErrUserAborted)
 		}
 	}
 

@@ -31,8 +31,23 @@ func SendMessage() error {
 				Options(
 					huh.NewOption("Alice", "alice"),
 					huh.NewOption("Mallory", "mallory"),
+					huh.NewOption("<-- Voltar", "back"),
 				).
 				Value(&sender),
+		),
+	)
+
+	err = form.Run()
+	if err != nil {
+		return fmt.Errorf("%w", ErrUserAborted)
+	}
+
+	if sender == "back" {
+		return nil
+	}
+
+	messageForm := huh.NewForm(
+		huh.NewGroup(
 			huh.NewText().
 				Title("Mensagem").
 				CharLimit(4000).
@@ -40,9 +55,9 @@ func SendMessage() error {
 		),
 	)
 
-	err = form.Run()
+	err = messageForm.Run()
 	if err != nil {
-		return fmt.Errorf("Erro ao inicializar formulário: %w", err)
+		return fmt.Errorf("%w", ErrUserAborted)
 	}
 
 	senderPrivateKey, err := crypto.LoadPrivateKey(filepath.Join(dataFolder, sender, "private.pem"))

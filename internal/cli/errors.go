@@ -14,4 +14,6 @@ var (
 	ErrDirectoryCreate      = errors.New("Erro ao criar diretório")
 	ErrDataDirectoryMissing = errors.New("Diretório 'data' não existe, inicialize o projeto antes de continuar")
 	ErrNoMessageSent        = errors.New("O arquivo 'message.json' não existe, envie uma mensagem antes")
+
+	ErrUserAborted = errors.New("user_aborted")
 )

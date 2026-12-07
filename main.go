@@ -33,18 +33,25 @@ func main() {
 
 		err := form.Run()
 		if err != nil {
-			log.Fatal(err)
+			fmt.Println("Saindo...")
+			return
 		}
 
 		switch option {
 		case "init":
 			err := cli.Init()
 			if err != nil {
+				if errors.Is(err, cli.ErrUserAborted) {
+					continue
+				}
 				log.Fatalf("Erro ao executar comando: %s", err)
 			}
 		case "send":
 			err := cli.SendMessage()
 			if err != nil {
+				if errors.Is(err, cli.ErrUserAborted) {
+					continue
+				}
 				msg := err.Error()
 				if errors.Is(err, cli.ErrDataDirectoryMissing) {
 					fmt.Println(msg)
@@ -55,6 +62,9 @@ func main() {
 		case "receive":
 			err := cli.Receive()
 			if err != nil {
+				if errors.Is(err, cli.ErrUserAborted) {
+					continue
+				}
 				msg := err.Error()
 				if errors.Is(err, cli.ErrHashMismatch) ||
 					errors.Is(err, cli.ErrInvalidPadding) ||
@@ -71,6 +81,9 @@ func main() {
 		case "hack":
 			err := cli.Hack()
 			if err != nil {
+				if errors.Is(err, cli.ErrUserAborted) {
+					continue
+				}
 				msg := err.Error()
 				if errors.Is(err, cli.ErrDataDirectoryMissing) ||
 					errors.Is(err, cli.ErrNoMessageSent) {
