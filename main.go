@@ -10,8 +10,7 @@ import (
 )
 
 var (
-	option  string
-	message string
+	option string
 )
 
 func main() {
@@ -24,8 +23,7 @@ func main() {
 						huh.NewOption("1. Inicializar Ambiente", "init"),
 						huh.NewOption("2. Enviar mensagem", "send"),
 						huh.NewOption("3. Bob: receber e verificar", "receive"),
-						huh.NewOption("4. Inspecionar (pacote / certificado / chaves)", "inspect"),
-						huh.NewOption("5. Sair", "exit"),
+						huh.NewOption("4. Sair", "exit"),
 					).
 					Value(&option),
 			),
@@ -44,6 +42,11 @@ func main() {
 			}
 		case "send":
 			err := cli.SendMessage()
+			if err != nil {
+				log.Fatalf("Erro ao executar comando: %s", err)
+			}
+		case "receive":
+			err := cli.Receive()
 			if err != nil {
 				log.Fatalf("Erro ao executar comando: %s", err)
 			}

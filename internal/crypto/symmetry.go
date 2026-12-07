@@ -73,15 +73,15 @@ func EncryptMessage(key []byte, iv []byte, plaintext []byte) ([]byte, error) {
 	return ciphertext, nil
 }
 
-func DecryptMessage(key, iv, ciphertext []byte) ([]byte, error) {
+func DecryptMessage(key, iv, encriptedText []byte) ([]byte, error) {
 	if len(key) != 32 {
 		return nil, fmt.Errorf("chave AES-256 deve ter 32 bytes, recebeu %d", len(key))
 	}
 	if len(iv) != aes.BlockSize {
 		return nil, fmt.Errorf("IV para CBC deve ter %d bytes, recebeu %d", aes.BlockSize, len(iv))
 	}
-	if len(ciphertext) == 0 || len(ciphertext)%aes.BlockSize != 0 {
-		return nil, fmt.Errorf("ciphertext inválido para CBC (tamanho %d)", len(ciphertext))
+	if len(encriptedText) == 0 || len(encriptedText)%aes.BlockSize != 0 {
+		return nil, fmt.Errorf("encriptedText inválido para CBC (tamanho %d)", len(encriptedText))
 	}
 
 	block, err := aes.NewCipher(key)
@@ -89,13 +89,13 @@ func DecryptMessage(key, iv, ciphertext []byte) ([]byte, error) {
 		return nil, fmt.Errorf("criar cifra AES: %w", err)
 	}
 
-	paddedPlaintext := make([]byte, len(ciphertext))
+	paddedPlaintext := make([]byte, len(encriptedText))
 	mode := cipher.NewCBCDecrypter(block, iv)
-	mode.CryptBlocks(paddedPlaintext, ciphertext)
+	mode.CryptBlocks(paddedPlaintext, encriptedText)
 
 	plaintext, err := removePadding(paddedPlaintext, aes.BlockSize)
 	if err != nil {
-		return nil, fmt.Errorf("remover padding: %w", err)
+		return nil, fmt.Errorf("Erro ao remover padding: %w", err)
 	}
 
 	return plaintext, nil

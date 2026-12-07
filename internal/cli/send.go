@@ -11,15 +11,6 @@ import (
 	"github.com/Matheus-Merlos/utfpr-seguranca-trabalho-2/internal/crypto"
 )
 
-type Message struct {
-	SenderCertificate []byte `json:"senderCertificate"`
-	Signature         []byte `json:"signature"`
-	EncriptedAESKey   []byte `json:"encryptedAESKey"`
-	IV                []byte `json:"iv"`
-	Message           []byte `json:"message"`
-	Hash              []byte `json:"hash"`
-}
-
 func SendMessage() error {
 	var sender string
 	var message string
@@ -107,6 +98,7 @@ func SendMessage() error {
 		Message:           encriptedMessage,
 		EncriptedAESKey:   encriptedKey,
 		Hash:              messageHash,
+		Sender:            sender,
 	}
 
 	data, err := json.MarshalIndent(payload, "", "  ")

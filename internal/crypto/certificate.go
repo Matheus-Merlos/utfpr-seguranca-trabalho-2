@@ -84,3 +84,20 @@ func SaveCertPEM(dir string, certPEM []byte) error {
 
 	return nil
 }
+
+func ParseCertPEM(pemBytes []byte) (*x509.Certificate, error) {
+	block, _ := pem.Decode(pemBytes)
+	if block == nil {
+		return nil, fmt.Errorf("Erro ao decodificar PEM do certificado")
+	}
+	if block.Type != "CERTIFICATE" {
+		return nil, fmt.Errorf("bloco PEM inesperado: %q", block.Type)
+	}
+
+	cert, err := x509.ParseCertificate(block.Bytes)
+	if err != nil {
+		return nil, fmt.Errorf("Erro ao parsear certificado X.509: %w", err)
+	}
+
+	return cert, nil
+}
