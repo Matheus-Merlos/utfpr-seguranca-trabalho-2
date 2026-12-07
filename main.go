@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
@@ -18,12 +19,13 @@ func main() {
 		form := huh.NewForm(
 			huh.NewGroup(
 				huh.NewSelect[string]().
-					Title("--Comunicação Segura--").
+					Title("-----Comunicação Segura-----").
 					Options(
 						huh.NewOption("1. Inicializar Ambiente", "init"),
 						huh.NewOption("2. Enviar mensagem", "send"),
 						huh.NewOption("3. Bob: receber e verificar", "receive"),
-						huh.NewOption("4. Sair", "exit"),
+						huh.NewOption("4. Adulterar pacote", "hack"),
+						huh.NewOption("5. Sair", "exit"),
 					).
 					Value(&option),
 			),
@@ -47,6 +49,20 @@ func main() {
 			}
 		case "receive":
 			err := cli.Receive()
+			if err != nil {
+				msg := err.Error()
+				if errors.Is(err, cli.ErrHashMismatch) ||
+					errors.Is(err, cli.ErrInvalidPadding) ||
+					errors.Is(err, cli.ErrInvalidSignature) ||
+					errors.Is(err, cli.ErrInvalidCertificate) ||
+					errors.Is(err, cli.ErrInvalidKey) {
+					fmt.Println(msg)
+					continue
+				}
+				log.Fatalf("Erro ao executar comando: %s", err)
+			}
+		case "hack":
+			err := cli.Hack()
 			if err != nil {
 				log.Fatalf("Erro ao executar comando: %s", err)
 			}

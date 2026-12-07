@@ -12,6 +12,7 @@ import (
 )
 
 func SendMessage() error {
+	fmt.Println("---Enviar Mensagem---")
 	var sender string
 	var message string
 
@@ -98,7 +99,6 @@ func SendMessage() error {
 		Message:           encriptedMessage,
 		EncriptedAESKey:   encriptedKey,
 		Hash:              messageHash,
-		Sender:            sender,
 	}
 
 	data, err := json.MarshalIndent(payload, "", "  ")
@@ -109,6 +109,11 @@ func SendMessage() error {
 	if err := os.WriteFile(filepath.Join(dataFolder, "message.json"), data, 0o775); err != nil {
 		return fmt.Errorf("Erro ao escrever arquivo JSON: %w", err)
 	}
+	// Escreve a mensagem original num arquivo de backup (caso queira restaurar depois de adulterar)
+	if err := os.WriteFile(filepath.Join(dataFolder, "original_message.json"), data, 0o775); err != nil {
+		return fmt.Errorf("Erro ao escrever arquivo JSON: %w", err)
+	}
+	fmt.Println("Mensagem enviada sucesso")
 
 	return nil
 }

@@ -96,7 +96,7 @@ func ParseCertPEM(pemBytes []byte) (*x509.Certificate, error) {
 
 	cert, err := x509.ParseCertificate(block.Bytes)
 	if err != nil {
-		return nil, fmt.Errorf("Erro ao parsear certificado X.509: %w", err)
+		return nil, fmt.Errorf("%w: %v", ErrInvalidCertificate, err)
 	}
 
 	return cert, nil

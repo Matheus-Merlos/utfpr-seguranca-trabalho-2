@@ -16,6 +16,7 @@ import (
 )
 
 func Receive() error {
+	fmt.Println("---Receber Mensagem---")
 	dir, err := os.Getwd()
 	if err != nil {
 		return fmt.Errorf("Erro ao obter diretório atual: %w", err)
@@ -52,7 +53,7 @@ func Receive() error {
 
 	senderCert, err := crypto.ParseCertPEM(message.SenderCertificate)
 	if err != nil {
-		return fmt.Errorf("%w", err)
+		return fmt.Errorf("%w: %v", ErrInvalidCertificate, err)
 	}
 	fmt.Println(FormatStatusLine("Remetente", senderCert.Subject.CommonName, 56))
 
@@ -62,12 +63,12 @@ func Receive() error {
 	}
 	caCert, err := crypto.ParseCertPEM(caCertBytes)
 	if err != nil {
-		return fmt.Errorf("%w", err)
+		return fmt.Errorf("%w: %v", ErrInvalidCertificate, err)
 	}
 	fmt.Println(FormatStatusLine("CA", senderCert.Issuer.CommonName, 56))
 
 	if err := senderCert.CheckSignatureFrom(caCert); err != nil {
-		return fmt.Errorf("Assinatura da AC inválida: %w, certificado provavelmente auto-assinado ou adulterado.", err)
+		return ErrInvalidSignature
 	}
 
 	now := time.Now()
@@ -77,6 +78,7 @@ func Receive() error {
 	if now.After(senderCert.NotAfter) {
 		return fmt.Errorf("Certificado expirado (venceu em %s)", senderCert.NotAfter.Local().Format("02/01/2006 15:04"))
 	}
+	fmt.Println(FormatStatusLine("Data do Certificado", "Válida", 56))
 
 	receiverPrivateKey, err := crypto.LoadPrivateKey(filepath.Join(dataFolder, "bob", "private.pem"))
 	if err != nil {
@@ -85,14 +87,14 @@ func Receive() error {
 
 	aes256Key, err := crypto.DecryptWithPrivateKey(receiverPrivateKey, message.EncriptedAESKey)
 	if err != nil {
-		return fmt.Errorf("Erro ao descriptografar chave AES, chave corrompida ou não destinada ao Bob.")
+		return ErrInvalidKey
 	}
 	hexKey := hex.EncodeToString(aes256Key)
 	fmt.Println(FormatStatusLine("Chave AES", fmt.Sprintf("%s...%s", hexKey[:5], hexKey[len(hexKey)-5:]), 56))
 
 	decryptedMessage, err := crypto.DecryptMessage(aes256Key, message.IV, message.Message)
 	if err != nil {
-		return fmt.Errorf("Erro ao descriptografar mensagem, padding inválido ou mensagem adulterada.")
+		return ErrInvalidPadding
 	}
 
 	senderPubKey, ok := senderCert.PublicKey.(*rsa.PublicKey)
@@ -102,7 +104,7 @@ func Receive() error {
 
 	decryptedMessageHash := sha256.Sum256([]byte(decryptedMessage))
 	if !bytes.Equal(message.Hash, decryptedMessageHash[:]) {
-		return fmt.Errorf("Hash não bateu, mensagem provavelmente alduterada.")
+		return ErrHashMismatch
 	}
 	fmt.Println(FormatStatusLine("Hash", "Válido", 56))
 

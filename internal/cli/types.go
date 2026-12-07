@@ -7,5 +7,4 @@ type Message struct {
 	IV                []byte `json:"iv"`
 	Message           []byte `json:"message"`
 	Hash              []byte `json:"hash"`
-	Sender            string `json:"sender"`
 }
