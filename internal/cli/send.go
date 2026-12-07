@@ -16,19 +16,12 @@ func SendMessage() error {
 	var sender string
 	var message string
 
-	dir, err := os.Getwd()
-	if err != nil {
-		return fmt.Errorf("Erro ao obter diretório atual: %w", err)
-	}
-
-	dataFolder := filepath.Join(dir, "data")
-	_, err = os.Stat(dataFolder)
+	dataFolder, err := GetDataDir()
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("A pasta 'data' não existe, rode 'Inicializar Ambiente' antes.")
-		} else {
-			return fmt.Errorf("Erro ao verificar caminho: %w", err)
+			return ErrDataDirectoryMissing
 		}
+		return fmt.Errorf("Erro ao adquirir pasta de dados: %w", err)
 	}
 
 	form := huh.NewForm(

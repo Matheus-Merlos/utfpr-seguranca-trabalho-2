@@ -5,10 +5,8 @@ import (
 	"crypto/rsa"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"time"
 
@@ -17,38 +15,12 @@ import (
 
 func Receive() error {
 	fmt.Println("---Receber Mensagem---")
-	dir, err := os.Getwd()
+	message, dataFolder, err := GetMessageContent()
 	if err != nil {
-		return fmt.Errorf("Erro ao obter diretório atual: %w", err)
-	}
-
-	dataFolder := filepath.Join(dir, "data")
-	_, err = os.Stat(dataFolder)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("A pasta 'data' não existe, rode 'Inicializar Ambiente' antes.")
-		} else {
-			return fmt.Errorf("Erro ao verificar caminho: %w", err)
+		if errors.Is(err, ErrNoMessageSent) || errors.Is(err, ErrDataDirectoryMissing) {
+			return fmt.Errorf("%w", err)
 		}
-	}
-
-	_, err = os.Stat(filepath.Join(dataFolder, "message.json"))
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("O arquivo 'message.json' não existe, envie uma mensagem antes.")
-		} else {
-			return fmt.Errorf("Erro ao verificar caminho: %w", err)
-		}
-	}
-
-	data, err := os.ReadFile(filepath.Join(dataFolder, "message.json"))
-	if err != nil {
-		return fmt.Errorf("Erro ao ler JSON de mensagem: %w", nil)
-	}
-
-	var message Message
-	if err := json.Unmarshal(data, &message); err != nil {
-		return fmt.Errorf("Erro ao desserializar json, arquivo provavelmente corrompido ou inválido")
+		return fmt.Errorf("Erro ao ler JSON de mensagem: %w", err)
 	}
 
 	senderCert, err := crypto.ParseCertPEM(message.SenderCertificate)

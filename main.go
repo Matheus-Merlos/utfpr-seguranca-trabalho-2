@@ -45,6 +45,11 @@ func main() {
 		case "send":
 			err := cli.SendMessage()
 			if err != nil {
+				msg := err.Error()
+				if errors.Is(err, cli.ErrDataDirectoryMissing) {
+					fmt.Println(msg)
+					continue
+				}
 				log.Fatalf("Erro ao executar comando: %s", err)
 			}
 		case "receive":
@@ -55,7 +60,9 @@ func main() {
 					errors.Is(err, cli.ErrInvalidPadding) ||
 					errors.Is(err, cli.ErrInvalidSignature) ||
 					errors.Is(err, cli.ErrInvalidCertificate) ||
-					errors.Is(err, cli.ErrInvalidKey) {
+					errors.Is(err, cli.ErrInvalidKey) ||
+					errors.Is(err, cli.ErrDataDirectoryMissing) ||
+					errors.Is(err, cli.ErrNoMessageSent) {
 					fmt.Println(msg)
 					continue
 				}
@@ -64,6 +71,12 @@ func main() {
 		case "hack":
 			err := cli.Hack()
 			if err != nil {
+				msg := err.Error()
+				if errors.Is(err, cli.ErrDataDirectoryMissing) ||
+					errors.Is(err, cli.ErrNoMessageSent) {
+					fmt.Println(msg)
+					continue
+				}
 				log.Fatalf("Erro ao executar comando: %s", err)
 			}
 		}

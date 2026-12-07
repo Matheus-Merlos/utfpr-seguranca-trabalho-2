@@ -8,4 +8,10 @@ var (
 	ErrInvalidPadding     = errors.New("Padding inválido ou mensagem adulterada")
 	ErrInvalidCertificate = errors.New("Certificado inválido, corrompido, ou adulterado")
 	ErrInvalidKey         = errors.New("Erro ao descriptografar chave AES: chave corrompida ou indesejada")
+
+	ErrDirectoryRead        = errors.New("Erro ao ler diretório")
+	ErrPathStat             = errors.New("Erro ao verificar caminho")
+	ErrDirectoryCreate      = errors.New("Erro ao criar diretório")
+	ErrDataDirectoryMissing = errors.New("Diretório 'data' não existe, inicialize o projeto antes de continuar")
+	ErrNoMessageSent        = errors.New("O arquivo 'message.json' não existe, envie uma mensagem antes")
 )
