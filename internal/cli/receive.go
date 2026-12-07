@@ -14,7 +14,7 @@ import (
 )
 
 func Receive() error {
-	fmt.Println("---Receber Mensagem---")
+	PrintHeader("Receber Mensagem")
 	message, dataFolder, err := GetMessageContent()
 	if err != nil {
 		if errors.Is(err, ErrNoMessageSent) || errors.Is(err, ErrDataDirectoryMissing) {
@@ -85,8 +85,7 @@ func Receive() error {
 	}
 	fmt.Println(FormatStatusLine("Assinatura", "Válida", 56))
 
-	fmt.Println("Mensagem:")
-	fmt.Println(string(decryptedMessage))
+	PrintMessageBox("Mensagem:", string(decryptedMessage))
 
 	return nil
 }

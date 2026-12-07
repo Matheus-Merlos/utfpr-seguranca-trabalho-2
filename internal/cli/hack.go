@@ -11,7 +11,7 @@ import (
 )
 
 func Hack() error {
-	fmt.Println("---Adulterar Mensagem---")
+	PrintHeader("Adulterar Mensagem")
 	message, dataFolder, err := GetMessageContent()
 	if err != nil {
 		if errors.Is(err, ErrNoMessageSent) || errors.Is(err, ErrDataDirectoryMissing) {
@@ -74,10 +74,10 @@ func Hack() error {
 			message.SenderCertificate[42] ^= 0x01
 		case "restart":
 			if err := restart(dataFolder); err != nil {
-				fmt.Println("Erro ao restaurar mensagem: %w", err)
+				PrintError(fmt.Sprintf("Erro ao restaurar mensagem: %v", err))
 				continue
 			}
-			fmt.Println("Mensagem original restaurada com sucesso")
+			PrintSuccess("Mensagem original restaurada")
 			continue
 		}
 
@@ -90,7 +90,7 @@ func Hack() error {
 		if err := os.WriteFile(filepath.Join(dataFolder, "message.json"), data, 0o775); err != nil {
 			return fmt.Errorf("Erro ao escrever arquivo JSON: %w", err)
 		}
-		fmt.Println("Mensagem adulterada com sucesso")
+		PrintWarning("Mensagem adulterada")
 		continue
 	}
 

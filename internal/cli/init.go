@@ -24,6 +24,7 @@ type User struct {
 }
 
 func Init() error {
+	PrintHeader("Inicializar Ambiente")
 	var dataExists bool = true
 	var override bool
 
@@ -134,6 +135,8 @@ func Init() error {
 			return fmt.Errorf("Erro ao salvar certificado da Mallory: %w", err)
 		}
 		fmt.Println(FormatStatusLine("Certificado da Mallory", "OK", 34))
+
+		PrintSuccess("Ambiente inicializado")
 	}
 	return nil
 }

@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"log"
 
 	"charm.land/huh/v2"
@@ -33,7 +32,7 @@ func main() {
 
 		err := form.Run()
 		if err != nil {
-			fmt.Println("Saindo...")
+			cli.PrintSuccess("Saindo...")
 			return
 		}
 
@@ -54,7 +53,7 @@ func main() {
 				}
 				msg := err.Error()
 				if errors.Is(err, cli.ErrDataDirectoryMissing) {
-					fmt.Println(msg)
+					cli.PrintError(msg)
 					continue
 				}
 				log.Fatalf("Erro ao executar comando: %s", err)
@@ -73,7 +72,7 @@ func main() {
 					errors.Is(err, cli.ErrInvalidKey) ||
 					errors.Is(err, cli.ErrDataDirectoryMissing) ||
 					errors.Is(err, cli.ErrNoMessageSent) {
-					fmt.Println(msg)
+					cli.PrintError(msg)
 					continue
 				}
 				log.Fatalf("Erro ao executar comando: %s", err)
@@ -87,7 +86,7 @@ func main() {
 				msg := err.Error()
 				if errors.Is(err, cli.ErrDataDirectoryMissing) ||
 					errors.Is(err, cli.ErrNoMessageSent) {
-					fmt.Println(msg)
+					cli.PrintError(msg)
 					continue
 				}
 				log.Fatalf("Erro ao executar comando: %s", err)
@@ -95,7 +94,7 @@ func main() {
 		}
 
 		if option == "exit" {
-			fmt.Println("Saindo...")
+			cli.PrintSuccess("Saindo...")
 			break
 		}
 	}

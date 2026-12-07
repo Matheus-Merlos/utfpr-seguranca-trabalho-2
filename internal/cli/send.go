@@ -12,7 +12,7 @@ import (
 )
 
 func SendMessage() error {
-	fmt.Println("---Enviar Mensagem---")
+	PrintHeader("Enviar Mensagem")
 	var sender string
 	var message string
 
@@ -121,7 +121,7 @@ func SendMessage() error {
 	if err := os.WriteFile(filepath.Join(dataFolder, "original_message.json"), data, 0o775); err != nil {
 		return fmt.Errorf("Erro ao escrever arquivo JSON: %w", err)
 	}
-	fmt.Println("Mensagem enviada sucesso")
+	PrintSuccess("Mensagem enviada com sucesso")
 
 	return nil
 }
